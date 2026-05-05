@@ -1,0 +1,44 @@
+# Configuration Codemagic — alternative à GitHub Actions
+# Codemagic offre 500 minutes gratuites par mois et reste actif tant que
+# vous l'utilisez. Importez votre dépôt GitHub dans codemagic.io,
+# choisissez ce workflow et lancez le build.
+
+workflows:
+  build-android:
+    name: Resto Premium — Android
+    instance_type: mac_mini_m1
+    max_build_duration: 30
+    environment:
+      flutter: stable
+      java: 17
+
+    scripts:
+      - name: Générer les dossiers natifs
+        script: |
+          flutter create --org com.restopremium --project-name resto_premium .
+
+      - name: Installer les paquets Dart
+        script: flutter pub get
+
+      - name: Analyse statique (non bloquante)
+        script: flutter analyze || true
+
+      - name: Build APK release
+        script: flutter build apk --release
+
+      - name: Renommer l'APK
+        script: |
+          mv build/app/outputs/flutter-apk/app-release.apk \
+             build/app/outputs/flutter-apk/RestoPremium.apk
+
+    artifacts:
+      - build/app/outputs/flutter-apk/*.apk
+      - flutter_drive.log
+
+    publishing:
+      email:
+        recipients:
+          - your-email@example.com
+        notify:
+          success: true
+          failure: true
